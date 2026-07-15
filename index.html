@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic AI Readiness Self-Assessment | التقييم الذاتي لجاهزية الذكاء الاصطناعي الوكيلي</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{--navy:#0d2b4e;--blue:#1479c0;--cyan:#29b6e8;--light:#f4f8fb;--ok:#2e9e5b;--warn:#e8a13a;--bad:#d9534f;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  body{background:var(--light);color:#1d2b3a;}
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+  header h1{font-size:1.25rem;font-weight:700;}
+  header p{font-size:.85rem;opacity:.85;margin-top:4px;}
+  .lang-btn{background:#fff;color:var(--navy);border:none;padding:9px 20px;border-radius:22px;font-weight:700;cursor:pointer;font-size:.9rem;}
+  nav{display:flex;background:#fff;border-bottom:2px solid #dde7f0;overflow-x:auto;}
+  nav button{flex:1;min-width:140px;padding:14px 10px;border:none;background:none;font-size:.92rem;font-weight:600;color:#5b6b7c;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+  nav button.active{color:var(--blue);border-bottom-color:var(--blue);background:var(--light);}
+  main{max-width:1000px;margin:0 auto;padding:26px 18px 70px;}
+  .tab{display:none;}
+  .tab.active{display:block;animation:fade .25s;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .card{background:#fff;border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 1px 4px rgba(13,43,78,.08);}
+  .card h2{color:var(--navy);font-size:1.15rem;margin-bottom:12px;}
+  .card h3{color:var(--blue);font-size:1rem;margin:14px 0 6px;}
+  .card p,.card li{font-size:.93rem;line-height:1.65;}
+  .card ul{padding-inline-start:22px;margin:8px 0;}
+  .kpi-row{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;}
+  .kpi{flex:1;min-width:130px;background:var(--light);border-radius:10px;padding:14px;text-align:center;}
+  .kpi b{display:block;font-size:1.6rem;color:var(--blue);}
+  .kpi span{font-size:.8rem;color:#5b6b7c;}
+  .dim{background:#fff;border-radius:12px;margin-bottom:14px;box-shadow:0 1px 4px rgba(13,43,78,.08);overflow:hidden;}
+  .dim-head{padding:15px 20px;background:var(--navy);color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+  .dim-head .prog{font-size:.8rem;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:12px;}
+  .dim-body{display:none;padding:6px 20px 18px;}
+  .dim.open .dim-body{display:block;}
+  .crit{padding:14px 0;border-bottom:1px solid #edf2f7;}
+  .crit:last-child{border-bottom:none;}
+  .crit-q{font-weight:600;font-size:.93rem;margin-bottom:3px;}
+  .crit-e{font-size:.8rem;color:#6b7a8a;margin-bottom:9px;}
+  .scale{display:flex;gap:8px;flex-wrap:wrap;}
+  .scale label{flex:1;min-width:88px;border:1.5px solid #ccd8e4;border-radius:8px;padding:7px 6px;text-align:center;font-size:.78rem;cursor:pointer;transition:.15s;}
+  .scale input{display:none;}
+  .scale label b{display:block;font-size:1rem;}
+  .scale input:checked+span, .scale label.sel{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .btn{background:var(--blue);color:#fff;border:none;padding:13px 34px;border-radius:26px;font-size:1rem;font-weight:700;cursor:pointer;display:block;margin:22px auto;}
+  .btn:disabled{background:#9db4c8;cursor:not-allowed;}
+  .score-hero{text-align:center;padding:26px;}
+  .score-hero .big{font-size:3.4rem;font-weight:800;color:var(--blue);}
+  .score-hero .lvl{font-size:1.2rem;font-weight:700;margin-top:4px;}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:.88rem;}
+  .bar-row .lbl{width:230px;flex-shrink:0;}
+  .bar-wrap{flex:1;background:#e7eef5;border-radius:8px;height:20px;overflow:hidden;}
+  .bar{height:100%;border-radius:8px;background:var(--blue);transition:width .6s;}
+  .bar-row .val{width:36px;text-align:center;font-weight:700;}
+  .alert{border-radius:10px;padding:13px 16px;margin:10px 0;font-size:.9rem;line-height:1.55;}
+  .alert.red{background:#fdecea;border-inline-start:4px solid var(--bad);}
+  .alert.amber{background:#fdf6e7;border-inline-start:4px solid var(--warn);}
+  .alert.green{background:#eaf7ef;border-inline-start:4px solid var(--ok);}
+  table{width:100%;border-collapse:collapse;font-size:.87rem;margin:10px 0;}
+  th,td{padding:9px 10px;border:1px solid #dde7f0;text-align:start;}
+  th{background:var(--light);color:var(--navy);}
+  .chart-box{max-width:520px;margin:0 auto;}
+  footer{text-align:center;font-size:.78rem;color:#7b8a99;padding:18px;}
+  @media print{nav,.lang-btn,.btn{display:none!important;}.tab{display:block!important;}}
+  [dir="rtl"] body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+.ex-box{display:none;margin-top:10px;border-radius:8px;padding:11px 14px;font-size:.84rem;
+  line-height:1.6;background:#eef6fc;border-inline-start:4px solid var(--cyan);}
+.ex-box.show{display:block;animation:fade .2s;}
+.ex-box b{color:var(--navy);}
+.prompt-box{background:#0d2b4e;color:#dce8f5;border-radius:10px;padding:16px;
+  font-family:Consolas,Monaco,monospace;font-size:.8rem;line-height:1.6;
+  white-space:pre-wrap;max-height:340px;overflow-y:auto;direction:ltr;text-align:left;}
+.copy-btn{background:var(--cyan);color:#fff;border:none;padding:10px 26px;
+  border-radius:20px;font-weight:700;cursor:pointer;margin-top:12px;font-size:.9rem;}
+.copy-btn.copied{background:var(--ok);}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="h-title"></h1>
+    <p id="h-sub"></p>
+  </div>
+  <button class="lang-btn" onclick="toggleLang()" id="langBtn">العربية</button>
+</header>
+
+<nav id="tabs"></nav>
+
+<main>
+  <!-- TAB 1: Executive Summary -->
+  <section class="tab active" id="tab-0">
+    <div class="card">
+      <h2 id="es-t1"></h2>
+      <p id="es-p1"></p>
+      <h3 id="es-t2"></h3><p id="es-p2"></p>
+      <h3 id="es-t3"></h3><ul id="es-l1"></ul>
+      <h3 id="es-t4"></h3><p id="es-p3"></p>
+    </div>
+  </section>
+
+  <!-- TAB 2: How to Use -->
+  <section class="tab" id="tab-1">
+    <div class="card">
+      <h2 id="hw-t"></h2>
+      <ul id="hw-l"></ul>
+      <h3 id="hw-mt"></h3>
+      <table><thead><tr><th id="mt-h1"></th><th id="mt-h2"></th><th id="mt-h3"></th></tr></thead><tbody id="mt-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- TAB 3: Assessment -->
+  <section class="tab" id="tab-2">
+    <div id="dims"></div>
+    <button class="btn" id="finishBtn" onclick="finish()"></button>
+  </section>
+
+  <!-- TAB 4: Results -->
+  <section class="tab" id="tab-3">
+    <div class="card score-hero" id="resHero"><p id="res-empty"></p></div>
+    <div class="card" id="resBars" style="display:none"><h2 id="rb-t"></h2><div id="barsBox"></div></div>
+    <div class="card" id="resChart" style="display:none"><h2 id="rc-t"></h2><div class="chart-box"><canvas id="radar"></canvas></div></div>
+    <div class="card" id="resGates" style="display:none"><h2 id="rg-t"></h2><div id="gatesBox"></div></div>
+    <div class="card" id="resNext" style="display:none"><h2 id="rn-t"></h2><div id="nextBox"></div></div>
+        <div class="card" id="resPrompt" style="display:none">
+      <h2 id="rp-t"></h2>
+      <p id="rp-d" style="margin-bottom:10px"></p>
+      <div class="prompt-box" id="promptBox"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()"></button>
+    </div>
+    <button class="btn" id="printBtn" style="display:none" onclick="window.print()"></button>
+  </section>
+</main>
+
+<script>
+/* ================= BILINGUAL CONTENT ================= */
+const T = {
+ en:{
+  title:"Agentic AI Readiness — Self-Assessment Tool",
+  sub:"A practical diagnostic for organizations  · 7 dimensions · 28 criteria · 5 maturity levels",
+  langBtn:"العربية",
+  tabs:["Executive Summary","How to Use","Assessment","Results"],
+  es:{t1:"Why this matters now",
+p1:"Agentic AI systems plan, decide and execute multi-step tasks autonomously (e.g., processing a service request end-to-end) — unlike generative AI, which only responds to prompts. This shift raises new governance, accountability and workforce questions, making readiness a near-term planning and compliance priority for any organization adopting these systems.",
+      k1:"of surveyed gov. professionals are aware of Agentic AI",k2:"report full organizational readiness",k3:"cite workforce capability as the #1 barrier",k4:"of federal services targeted within 2 years",
+      t2:"Key insight: readiness is a leadership challenge, not a technology one",
+      p2:"Across the sector, the primary barriers to agentic AI adoption are not technical. The recurring gaps are human capability, data readiness and quality, and governance frameworks — while technical infrastructure is rarely the limiting factor. In practice, readiness is primarily a leadership, governance, data and people challenge.",
+      t3:"What this tool provides",
+      l1:["A structured 28-criterion self-assessment across 7 dimensions, aligned with leading international frameworks: ISO/IEC 42001, NIST AI RMF, OECD AI Principles and the EU AI Act.", "An evidence-based maturity score (1–5) per dimension with a radar profile.","Governance gate-rule warnings before scaling any autonomous system.","Recommended next steps based on the overall maturity band."],
+      t4:"Recommended action",
+      p3:"Complete the assessment in a facilitated 60–90 minute session with representatives from governance, IT/digital, data, HR and one service owner. Scores must be supported by evidence (documents, systems, metrics) — not impressions."},
+  hw:{t:"How to use this tool",
+      l:["Convene the right people: governance lead, IT/digital, data owner, HR/capability, and one service owner.","Go to the Assessment tab and score all 28 criteria from 1 to 5 using the maturity scale below.","Every score must be backed by verifiable evidence — a document, a system demonstration, or a metric.","Press “Calculate Readiness Score” to view results, gate warnings and recommendations.","Use the Print/PDF button to save the report and attach it to your internal memo.","Repeat the assessment every 6–12 months to track progress."],
+      mt:"Maturity scale",
+      mh:["Level","Label","Meaning"],
+      rows:[["1","Initial","Ad-hoc awareness; no approved frameworks"],["2","Exploring","Early pilots; vision forming"],["3","Applied","Governed implementation; clear policies; measurable results in limited scope"],["4","Scaled","Cross-department adoption; AI embedded in daily operations"],["5","Leading","Self-improving ecosystem; contributes to standard-setting"]]},
+  finish:"Calculate Readiness Score",
+  finishLeft:n=>`Answer all criteria to finish (${n} remaining)`,
+  resEmpty:"Complete the Assessment tab first, then results will appear here.",
+  overall:"Overall Readiness Score",
+  bands:[
+    {max:1.99,lbl:"Level 1 — Initial",color:"#d9534f",rec:["Establish an AI governance charter and executive sponsorship before any pilot.","Launch an organization-wide AI awareness and literacy program.","Inventory data assets and core-system APIs as a foundation."]},
+    {max:2.99,lbl:"Level 2 — Exploring",color:"#e8a13a",rec:["Launch one controlled pilot with mandatory human-in-the-loop checkpoints.","Fix data-quality and governance basics in parallel with the pilot.","Define autonomy boundaries and an agent-action authorization matrix."]},
+    {max:3.99,lbl:"Level 3 — Applied",color:"#1479c0",rec:["Expand proven pilots to adjacent services; formalize policies.","Invest in workforce capability — the #1 sector-wide barrier.","Introduce full audit logging, monitoring and kill-switch mechanisms."]},
+    {max:5,lbl:"Level 4–5 — Scaled / Leading",color:"#2e9e5b",rec:["Pursue cross-entity integration (UAE PASS, government service bus).","Contribute to national standards and share lessons learned.","Institutionalize continuous reassessment every 6 months."]}],
+  rbT:"Score by Dimension", rcT:"Readiness Radar", rgT:"Governance Gate Checks", rnT:"Recommended Next Steps",
+  gatePass:"✔ All gate rules passed. The entity may proceed with controlled scaling subject to normal approvals.",
+  gate1:d=>`⛔ Gate rule 1: Governance & Ethics scored ${d} (< 3). No agentic use case should proceed to production until governance controls (autonomy boundaries, human-in-the-loop, accountability, audit logging) reach Level 3.`,
+  gate2:d=>`⚠ Gate rule 2: Data & Knowledge scored ${d} (< 3). Do not scale beyond a single department until data quality, governance and API accessibility reach Level 3.`,
+    print:"Print / Save as PDF",
+    exLbl:"Example:",
+  rpT:"AI Roadmap Prompt — Generate Your 3-Year Plan",
+  rpD:"Copy the prompt below and paste it into any AI assistant (Claude, ChatGPT, Copilot). It will interview you about your entity, then produce a tailored 3-year Agentic AI transformation plan based on your actual scores.",
+  copy:"Copy Prompt",
+  copied:"✔ Copied!",
+dims:[
+ {n:"D1 — Leadership & Strategy",c:[
+  ["Approved AI/agentic strategy aligned with the National AI Strategy 2031 and the Apr-2026 Cabinet directive","Evidence: signed strategy document",
+   ["No AI strategy; individual ideas only","Draft strategy under discussion, not yet approved","Approved strategy covering one department or pilot scope only","Entity-wide approved strategy with targets cascaded to every department","Strategy reviewed annually and cited as a benchmark by other entities"]],
+  ["Named executive sponsor with decision-making authority for AI initiatives","Evidence: governance charter / org chart",
+   ["No sponsor identified","Informal champion without real authority","Named sponsor for a single AI initiative; committee being formed","Executive sponsor chairs a cross-department AI steering committee","Sponsor drives cross-entity collaboration and national standard-setting"]],
+  ["Dedicated, approved budget for AI initiatives","Evidence: budget line item",
+   ["No budget allocated","Ad-hoc funds taken from the IT budget for experiments","Budget approved for one department only (e.g., IT or AI unit)","Budget approved for each department to run AI initiatives","Multi-year investment portfolio reallocated based on measured ROI"]],
+  ["Prioritized use-case pipeline with documented value criteria","Evidence: use-case register",
+   ["No use-case register exists","Brainstormed wish-list without prioritization criteria","Prioritized register for one function with clear value criteria","Entity-wide pipeline reviewed quarterly across all departments","Pipeline linked to national priorities and adopted by other entities"]]]},
+ {n:"D2 — Governance & Ethics",c:[
+  ["Agentic-specific policy defining autonomy boundaries — which actions agents may execute without human approval","Evidence: approved policy / authorization matrix",
+   ["No policy exists","Draft guidelines circulating, unapproved","Approved authorization matrix for pilot use cases only","Policy enforced entity-wide across all agents","Policy feeds national standards and is automatically audited"]],
+  ["Human-in-the-loop checkpoints mandated for high-risk decisions, with risk-tiering of use cases","Evidence: risk classification procedure",
+   ["No human checkpoints defined","Informal reviews when someone remembers","Mandatory checkpoints for the pilot's high-risk decisions","Risk-tiered checkpoints applied across all departments","Dynamic risk model continuously refined from outcomes"]],
+  ["Named human owner accountable for each AI system's actions + incident & rollback procedure","Evidence: RACI, incident playbook",
+   ["No owner assigned","IT is informally 'responsible' by default","Named owner and incident playbook for the pilot system","RACI for every AI system with tested rollback procedures","Incidents drive systemic improvement and are transparently reported"]],
+  ["Full audit logging of agent actions with periodic review; alignment with ISO/IEC 42001 and the UAE AI Charter","Evidence: log samples, audit reports",
+   ["No logs kept","Partial technical logs, never reviewed","Full logging for the pilot with periodic review","Centralized logging of all agents with ISO-aligned audits","Real-time audit dashboards with external assurance"]]]},
+ {n:"D3 — Data & Knowledge",c:[
+  ["Data quality measured (accuracy, completeness, freshness) for decision-critical datasets","Evidence: DQ dashboard / reports",
+   ["Data quality is unknown","One-off quality assessments only","DQ dashboard covering pilot datasets","Entity-wide DQ KPIs monitored continuously","Automated data-quality remediation in place"]],
+  ["Data governance in place: classification, ownership, lineage, access control","Evidence: data policy, catalog",
+   ["No data policy","Draft classification scheme only","Catalog and named owners for critical datasets","Full lineage and access control entity-wide","Governance model referenced by other entities"]],
+  ["Key data available through secure, documented APIs (machine-readable, not documents/silos)","Evidence: API inventory",
+   ["Data trapped in documents and silos","Manual extracts provided on request","Secure APIs for pilot datasets","API-first access to all key systems","Real-time data products shared across entities"]],
+  ["Privacy compliance for agent data access (UAE PDPL, PII controls)","Evidence: DPIA / privacy assessments",
+   ["Privacy impact never assessed","General awareness, no formal controls","DPIA completed for the pilot","PDPL controls embedded in all agent data access","Privacy-by-design with automated compliance checks"]]]},
+ {n:"D4 — Technology & Infrastructure",c:[
+  ["Core systems expose documented, secured APIs","Evidence: integration architecture",
+   ["Legacy systems without APIs","A few undocumented APIs exist","Documented APIs on pilot systems","Secured API layer across all core systems","Full interoperability including national platforms"]],
+  ["Identity & access management for non-human actors (agent accounts, least privilege)","Evidence: IAM policy",
+   ["Agents would use human accounts","Shared service accounts, broad permissions","Dedicated least-privilege agent accounts for the pilot","Entity-wide non-human IAM with credential rotation","Zero-trust agent identity with continuous verification"]],
+  ["Real-time monitoring, tracing and a kill-switch for autonomous processes","Evidence: observability tooling",
+   ["No monitoring of AI actions","Basic uptime monitoring only","Tracing plus a manual kill-switch for the pilot","Real-time observability of all agents with tested kill-switch","Self-healing systems with automated anomaly containment"]],
+  ["Integration readiness with national platforms (UAE PASS, government service bus)","Evidence: integration register",
+   ["No national platform integration","Exploratory discussions underway","One service integrated (e.g., UAE PASS login)","Multiple services on the government service bus","Entity serves as a reference implementation for others"]]]},
+ {n:"D5 — Processes & Design",c:[
+  ["Priority processes documented and decomposed into automatable steps","Evidence: process maps",
+   ["Processes undocumented","Partial process maps exist","Priority processes decomposed for the pilot","All key processes documented and automation-ready","Processes continuously mined and optimized"]],
+  ["Process redesign practice exists (not automating broken processes)","Evidence: BPR methodology",
+   ["Processes automated as-is","Occasional improvement initiatives","BPR applied to the pilot process before automation","Standard redesign methodology used entity-wide","AI-native process design is the default"]],
+  ["Defined agent-to-human escalation paths per process","Evidence: escalation matrix",
+   ["No escalation paths","Informal escalation ('call IT')","Escalation path defined for the pilot process","Escalation matrix for all processes with SLAs","Adaptive escalation based on agent confidence scores"]],
+  ["Exception handling designed and straight-through-processing rates measured","Evidence: process KPIs",
+   ["Exceptions not considered","Manual workarounds dominate","Exceptions defined and STP measured for the pilot","STP targets tracked across departments","Exceptions feed continuous learning loops"]]]},
+ {n:"D6 — People & Culture",c:[
+  ["Role-based AI literacy program with coverage targets","Evidence: training records, % coverage",
+   ["No training offered","Ad-hoc awareness sessions","Role-based program running in one department","Entity-wide coverage targets tracked (e.g., 80% trained)","Certification culture; staff train other entities"]],
+  ["New roles defined: agent supervisor, AI auditor, workflow designer","Evidence: job descriptions",
+   ["No new roles considered","Duties informally added to existing jobs","Job description approved for the pilot team (e.g., agent supervisor)","New roles embedded in the org structure across departments","Career paths and competency frameworks established"]],
+  ["Change-management plan with staff sentiment measurement","Evidence: survey results",
+   ["No change management","Announcements only, no engagement","CM plan and sentiment survey for the pilot","Entity-wide change program with measured adoption","Experimentation culture with staff-driven AI ideas"]],
+  ["Leadership fluency: executives can articulate agentic risks and value","Evidence: leadership briefings held",
+   ["Leadership unaware of agentic AI","General interest without depth","Briefings held; leaders weigh risks in pilot decisions","Leaders set AI KPIs in every department","Leaders shape national policy and speak at forums"]]]},
+ {n:"D7 — Customer Experience & Impact",c:[
+  ["Baseline outcome KPIs defined (turnaround time, cost per transaction, satisfaction, error rate)","Evidence: KPI dashboard",
+   ["No baseline measurements","Some metrics collected inconsistently","Before/after KPIs tracked for the pilot service","Outcome dashboards across all services","Real-time public impact reporting"]],
+  ["Transparency: customers are informed when interacting with, or decided upon by, an agent","Evidence: disclosure practice",
+   ["No disclosure to customers","Internal policy discussed, not applied","Disclosure notice live on the pilot service","Standard disclosure across all channels","Explainability reports available on request"]],
+  ["Appeal / grievance channel exists for AI-made decisions","Evidence: redress procedure",
+   ["No appeal channel","General complaints channel only","Appeal path defined for pilot decisions","Dedicated AI-decision redress with human-review SLA","Independent review that feeds model improvement"]],
+    ["Benefits realization tracked against strategy","Evidence: post-implementation reviews",
+   ["Benefits never measured","Anecdotal success stories only","Post-implementation review completed for the pilot","Benefits tracked per department against strategy targets","Realized benefits fund the next investment cycle"]]]}]
+ },
+ ar:{
+  title:"جاهزية الذكاء الاصطناعي الوكيلي — أداة التقييم الذاتي",
+  sub:"أداة تشخيص عملية للمؤسسات · 7 أبعاد · 28 معياراً · 5 مستويات نضج",
+  langBtn:"English",
+  tabs:["الملخص التنفيذي","طريقة الاستخدام","التقييم","النتائج"],
+  es:{t1:"لماذا هذا الموضوع مهم الآن",
+p1:"أنظمة الذكاء الاصطناعي الوكيلي تخطّط وتقرّر وتنفّذ مهاماً متعددة الخطوات باستقلالية (مثل معالجة طلب خدمة من البداية للنهاية) — بخلاف الذكاء التوليدي الذي يستجيب للطلبات فقط. هذا التحوّل يطرح أسئلة جديدة في الحوكمة والمساءلة وجاهزية الكوادر، ما يجعل الجاهزية أولوية تخطيط والتزام قريبة المدى لأي مؤسسة تتبنى هذه الأنظمة.",
+      k1:"من المشاركين الحكوميين على دراية بالذكاء الوكيلي",k2:"فقط أكدوا الجاهزية المؤسسية الكاملة",k3:"يرون تأهيل الكوادر العائق الأول",k4:"من الخدمات الاتحادية مستهدفة خلال عامين",
+      t2:"أبرز خلاصة: الجاهزية تحدٍّ قيادي وليست مسألة تقنية",
+    p2:"على مستوى القطاع، فإن أبرز العوائق أمام تبنّي الذكاء الوكيلي ليست تقنية؛ فالفجوات المتكررة هي تأهيل الكوادر، وجاهزية البيانات وجودتها، وأطر الحوكمة، بينما نادراً ما تكون البنية التحتية التقنية هي العامل المحدِّد. أي أن الجاهزية تحدٍّ قيادي وحوكمي وبياناتي وبشري بالدرجة الأولى.",
+      t3:"ماذا تقدم هذه الأداة",
+      l1:["تقييم ذاتي منظّم من 28 معياراً عبر 7 أبعاد، متوافق مع أبرز الأطر الدولية: ISO/IEC 42001 وإطار NIST AI RMF ومبادئ OECD وقانون الاتحاد الأوروبي للذكاء الاصطناعي.","درجة نضج مبنية على الأدلة (1–5) لكل بُعد مع مخطط راداري.","تنبيهات قواعد الحوكمة الحاكمة قبل التوسع في أي نظام ذاتي التنفيذ.","خطوات تالية موصى بها بحسب نطاق النضج الإجمالي."],
+      t4:"الإجراء الموصى به",
+      p3:"يُستكمل التقييم في جلسة ميسّرة مدتها 60–90 دقيقة بمشاركة ممثلين عن الحوكمة، وتقنية المعلومات/الرقمنة، والبيانات، والموارد البشرية، ومالك خدمة واحد. ويجب أن تستند الدرجات إلى أدلة (وثائق، أنظمة، مؤشرات) لا إلى انطباعات."},
+  hw:{t:"طريقة استخدام الأداة",
+      l:["اجمع الأشخاص المعنيين: مسؤول الحوكمة، تقنية المعلومات/الرقمنة، مالك البيانات، الموارد البشرية، ومالك خدمة واحد.","انتقل إلى تبويب «التقييم» وقيّم المعايير الـ28 من 1 إلى 5 وفق سلّم النضج أدناه.","يجب أن تستند كل درجة إلى دليل قابل للتحقق — وثيقة أو عرض نظام أو مؤشر رقمي.","اضغط «احتساب درجة الجاهزية» لعرض النتائج وتنبيهات القواعد الحاكمة والتوصيات.","استخدم زر الطباعة/PDF لحفظ التقرير وإرفاقه بالمذكرة الداخلية.","أعد التقييم كل 6–12 شهراً لتتبع التقدم."],
+      mt:"سلّم النضج",
+      mh:["المستوى","الوصف","المعنى"],
+      rows:[["1","التأسيس","وعي محدود وجهود متفرقة دون أطر معتمدة"],["2","الاستكشاف","تجارب أولية ورؤية بدأت تتشكل"],["3","التطبيق","تطبيق ممنهج بحوكمة وسياسات واضحة ونتائج قابلة للقياس على نطاق محدود"],["4","التوسع","تبنٍّ ممتد عبر الإدارات والذكاء جزء من العمل اليومي"],["5","الريادة","منظومة ناضجة ذاتية التحسين تسهم في صياغة المعايير"]]},
+  finish:"احتساب درجة الجاهزية",
+  finishLeft:n=>`أجب عن جميع المعايير للإنهاء (${n} متبقٍ)`,
+  resEmpty:"أكمل تبويب «التقييم» أولاً، ثم ستظهر النتائج هنا.",
+  overall:"درجة الجاهزية الإجمالية",
+  bands:[
+    {max:1.99,lbl:"المستوى 1 — التأسيس",color:"#d9534f",rec:["اعتماد ميثاق حوكمة للذكاء الاصطناعي وتعيين راعٍ تنفيذي قبل أي تجربة.","إطلاق برنامج توعية ومحو أمية ذكائية على مستوى الجهة.","حصر الأصول البياناتية وواجهات الأنظمة الأساسية كقاعدة انطلاق."]},
+    {max:2.99,lbl:"المستوى 2 — الاستكشاف",color:"#e8a13a",rec:["إطلاق مشروع تجريبي واحد محكوم مع نقاط تحقق بشرية إلزامية.","معالجة أساسيات جودة البيانات والحوكمة بالتوازي مع التجربة.","تحديد حدود الاستقلالية ومصفوفة تفويض إجراءات الوكيل."]},
+    {max:3.99,lbl:"المستوى 3 — التطبيق",color:"#1479c0",rec:["توسيع التجارب الناجحة إلى خدمات مجاورة وترسيخ السياسات.","الاستثمار في تأهيل الكوادر — العائق الأول على مستوى القطاع .","تفعيل التسجيل الكامل للإجراءات والمراقبة وآلية الإيقاف الفوري."]},
+    {max:5,lbl:"المستوى 4–5 — التوسع / الريادة",color:"#2e9e5b",rec:["التكامل عبر الجهات (UAE PASS، منظومة التكامل الحكومي).","الإسهام في المعايير الوطنية ومشاركة الدروس المستفادة.","مأسسة إعادة التقييم الدوري كل 6 أشهر."]}],
+  rbT:"الدرجة حسب البُعد", rcT:"رادار الجاهزية", rgT:"فحوصات القواعد الحاكمة", rnT:"الخطوات التالية الموصى بها",
+  gatePass:"✔ اجتازت الجهة جميع القواعد الحاكمة. يمكن المضي في التوسع المحكوم وفق الموافقات المعتادة.",
+  gate1:d=>`⛔ القاعدة الحاكمة 1: بُعد الحوكمة والأخلاقيات حصل على ${d} (أقل من 3). لا يجوز نقل أي حالة استخدام وكيلية إلى بيئة الإنتاج قبل بلوغ ضوابط الحوكمة (حدود الاستقلالية، التدخل البشري، المساءلة، سجل التدقيق) المستوى 3.`,
+  gate2:d=>`⚠ القاعدة الحاكمة 2: بُعد البيانات والمعرفة حصل على ${d} (أقل من 3). لا يُوسَّع التطبيق خارج إدارة واحدة قبل بلوغ جودة البيانات وحوكمتها وإتاحتها عبر الواجهات المستوى 3.`,
+    print:"طباعة / حفظ PDF",
+    exLbl:"مثال:",
+  rpT:"موجّه الذكاء الاصطناعي — أنشئ خطتك لثلاث سنوات",
+  rpD:"انسخ الموجّه أدناه والصقه في أي مساعد ذكاء اصطناعي (Claude أو ChatGPT أو Copilot). سيطرح عليك أسئلة عن جهتك، ثم يُعد خطة تحول وكيلي مخصصة لثلاث سنوات بناءً على درجاتك الفعلية.",
+  copy:"نسخ الموجّه",
+  copied:"✔ تم النسخ!",
+ dims:[
+ {n:"البُعد 1 — القيادة والاستراتيجية",c:[
+  ["استراتيجية معتمدة للذكاء الاصطناعي/الوكيلي متوافقة مع الاستراتيجية الوطنية 2031 وتوجيه مجلس الوزراء (أبريل 2026)","الدليل: وثيقة استراتيجية معتمدة",
+   ["لا توجد استراتيجية؛ أفكار فردية فقط","مسودة استراتيجية قيد النقاش دون اعتماد","استراتيجية معتمدة تغطي إدارة واحدة أو نطاق تجريبي فقط","استراتيجية معتمدة على مستوى الجهة بمستهدفات لكل إدارة","استراتيجية تُراجع سنوياً وتُعد مرجعاً للجهات الأخرى"]],
+  ["راعٍ تنفيذي مسمّى يملك صلاحية القرار لمبادرات الذكاء الاصطناعي","الدليل: ميثاق الحوكمة / الهيكل التنظيمي",
+   ["لا يوجد راعٍ محدد","داعم غير رسمي دون صلاحية فعلية","راعٍ مسمّى لمبادرة واحدة؛ ولجنة قيد التشكيل","راعٍ تنفيذي يرأس لجنة توجيهية عابرة للإدارات","الراعي يقود التعاون بين الجهات ويسهم في المعايير الوطنية"]],
+  ["ميزانية مخصصة ومعتمدة لمبادرات الذكاء الاصطناعي","الدليل: بند في الميزانية",
+   ["لا توجد ميزانية مخصصة","مبالغ متفرقة من ميزانية تقنية المعلومات للتجارب","ميزانية معتمدة لإدارة واحدة فقط (مثل تقنية المعلومات أو وحدة الذكاء الاصطناعي)","ميزانية معتمدة لكل إدارة لتنفيذ مبادرات الذكاء الاصطناعي","محفظة استثمار متعددة السنوات تُعاد جدولتها وفق العائد المقاس"]],
+  ["قائمة حالات استخدام مرتبة بالأولوية وفق معايير قيمة موثقة","الدليل: سجل حالات الاستخدام",
+   ["لا يوجد سجل لحالات الاستخدام","قائمة أفكار دون معايير أولوية","سجل مرتب بالأولوية لوظيفة واحدة بمعايير قيمة واضحة","قائمة على مستوى الجهة تُراجع ربع سنوياً عبر جميع الإدارات","القائمة مرتبطة بالأولويات الوطنية وتتبناها جهات أخرى"]]]},
+ {n:"البُعد 2 — الحوكمة والأخلاقيات",c:[
+  ["سياسة خاصة بالذكاء الوكيلي تحدد حدود الاستقلالية — الإجراءات المسموح للوكيل تنفيذها دون موافقة بشرية","الدليل: سياسة معتمدة / مصفوفة تفويض",
+   ["لا توجد سياسة","إرشادات أولية متداولة دون اعتماد","مصفوفة تفويض معتمدة لحالات الاستخدام التجريبية فقط","السياسة مطبقة على مستوى الجهة لجميع الوكلاء","السياسة تُغذي المعايير الوطنية وتُدقق آلياً"]],
+  ["نقاط تحقق بشرية إلزامية للقرارات عالية المخاطر مع تصنيف حالات الاستخدام حسب المخاطر","الدليل: إجراء تصنيف المخاطر",
+   ["لا توجد نقاط تحقق بشرية","مراجعات غير رسمية عند التذكر","نقاط تحقق إلزامية للقرارات عالية المخاطر في التجربة","نقاط تحقق مصنفة بالمخاطر مطبقة عبر جميع الإدارات","نموذج مخاطر ديناميكي يُحسّن باستمرار من النتائج"]],
+  ["مالك بشري مسمّى مسؤول عن إجراءات كل نظام ذكاء اصطناعي + إجراء للحوادث والتراجع","الدليل: مصفوفة RACI، دليل الحوادث",
+   ["لا يوجد مالك محدد","تقنية المعلومات «مسؤولة» ضمنياً","مالك مسمّى ودليل حوادث للنظام التجريبي","مصفوفة RACI لكل نظام مع إجراءات تراجع مختبرة","الحوادث تقود تحسيناً منهجياً ويُبلّغ عنها بشفافية"]],
+  ["تسجيل تدقيقي كامل لإجراءات الوكيل مع مراجعة دورية؛ وتوافق مع ISO/IEC 42001 وميثاق الإمارات","الدليل: عينات سجلات، تقارير تدقيق",
+   ["لا تُحفظ سجلات","سجلات تقنية جزئية لا تُراجع","تسجيل كامل للتجربة مع مراجعة دورية","تسجيل مركزي لجميع الوكلاء مع تدقيق متوافق مع ISO","لوحات تدقيق فورية مع تأكيد خارجي"]]]},
+ {n:"البُعد 3 — البيانات والمعرفة",c:[
+  ["قياس جودة البيانات (الدقة، الاكتمال، الحداثة) لمجموعات البيانات الحرجة للقرار","الدليل: لوحة/تقارير جودة البيانات",
+   ["جودة البيانات غير معروفة","تقييمات جودة لمرة واحدة فقط","لوحة جودة بيانات تغطي بيانات التجربة","مؤشرات جودة على مستوى الجهة تُراقب باستمرار","معالجة آلية تلقائية لمشاكل جودة البيانات"]],
+  ["حوكمة بيانات قائمة: تصنيف، ملكية، تتبع نسب، ضبط وصول","الدليل: سياسة البيانات، الفهرس",
+   ["لا توجد سياسة بيانات","مخطط تصنيف أولي فقط","فهرس وملاك مسمّون للبيانات الحرجة","تتبع نسب وضبط وصول على مستوى الجهة","نموذج حوكمة يُستشهد به من جهات أخرى"]],
+  ["إتاحة البيانات الرئيسية عبر واجهات API آمنة وموثقة (مقروءة آلياً لا مستندات/جزر)","الدليل: جرد الواجهات البرمجية",
+   ["بيانات حبيسة المستندات والجزر","استخراجات يدوية عند الطلب","واجهات آمنة لبيانات التجربة","وصول عبر الواجهات لجميع الأنظمة الرئيسية","منتجات بيانات فورية تُشارك بين الجهات"]],
+  ["الامتثال للخصوصية في وصول الوكيل للبيانات (قانون حماية البيانات، ضوابط البيانات الشخصية)","الدليل: تقييمات أثر الخصوصية",
+   ["لم يُقيَّم أثر الخصوصية","وعي عام دون ضوابط رسمية","تقييم أثر خصوصية مكتمل للتجربة","ضوابط قانون حماية البيانات مدمجة في كل وصول للوكلاء","خصوصية بالتصميم مع فحوص امتثال آلية"]]]},
+ {n:"البُعد 4 — التقنية والبنية التحتية",c:[
+  ["الأنظمة الأساسية تتيح واجهات API موثقة وآمنة","الدليل: معمارية التكامل",
+   ["أنظمة قديمة دون واجهات","واجهات قليلة غير موثقة","واجهات موثقة لأنظمة التجربة","طبقة واجهات آمنة لجميع الأنظمة الأساسية","تشغيل بيني كامل يشمل المنصات الوطنية"]],
+  ["إدارة هوية ووصول للكيانات غير البشرية (حسابات الوكلاء، الحد الأدنى من الصلاحيات)","الدليل: سياسة إدارة الهوية",
+   ["الوكلاء يستخدمون حسابات بشرية","حسابات خدمة مشتركة بصلاحيات واسعة","حسابات وكلاء مخصصة بأدنى صلاحيات للتجربة","إدارة هوية غير بشرية على مستوى الجهة مع تدوير بيانات الاعتماد","هوية وكلاء بنموذج انعدام الثقة مع تحقق مستمر"]],
+  ["مراقبة وتتبع فوريان وآلية إيقاف فوري للعمليات ذاتية التنفيذ","الدليل: أدوات المراقبة",
+   ["لا مراقبة لإجراءات الذكاء الاصطناعي","مراقبة توافر أساسية فقط","تتبع وآلية إيقاف يدوية للتجربة","مراقبة فورية لجميع الوكلاء مع إيقاف مختبر","أنظمة ذاتية المعالجة مع احتواء آلي للشذوذ"]],
+  ["جاهزية التكامل مع المنصات الوطنية (UAE PASS، منظومة التكامل الحكومي)","الدليل: سجل التكاملات",
+   ["لا تكامل مع المنصات الوطنية","نقاشات استكشافية جارية","خدمة واحدة متكاملة (مثل الدخول عبر UAE PASS)","خدمات متعددة على منظومة التكامل الحكومي","الجهة نموذج مرجعي للجهات الأخرى"]]]},
+ {n:"البُعد 5 — العمليات والتصميم",c:[
+  ["توثيق العمليات ذات الأولوية وتفكيكها إلى خطوات قابلة للأتمتة","الدليل: خرائط العمليات",
+   ["عمليات غير موثقة","خرائط عمليات جزئية","عمليات الأولوية مفككة للتجربة","جميع العمليات الرئيسية موثقة وجاهزة للأتمتة","تنقيب وتحسين مستمران للعمليات"]],
+  ["ممارسة قائمة لإعادة تصميم العمليات (لا أتمتة عمليات معطوبة)","الدليل: منهجية إعادة الهندسة",
+   ["أتمتة العمليات كما هي","مبادرات تحسين متفرقة","إعادة هندسة عملية التجربة قبل الأتمتة","منهجية إعادة تصميم موحدة على مستوى الجهة","تصميم عمليات أصيل بالذكاء الاصطناعي هو الأساس"]],
+  ["مسارات تصعيد محددة من الوكيل إلى الإنسان لكل عملية","الدليل: مصفوفة التصعيد",
+   ["لا مسارات تصعيد","تصعيد غير رسمي («اتصل بتقنية المعلومات»)","مسار تصعيد محدد لعملية التجربة","مصفوفة تصعيد لجميع العمليات مع اتفاقيات مستوى خدمة","تصعيد تكيفي وفق درجة ثقة الوكيل"]],
+  ["تصميم معالجة الاستثناءات وقياس نسب الإنجاز المباشر دون تدخل","الدليل: مؤشرات العمليات",
+   ["الاستثناءات غير مدروسة","حلول يدوية التفافية سائدة","استثناءات معرفة ونسب إنجاز مقاسة للتجربة","مستهدفات إنجاز مباشر تُتابع عبر الإدارات","الاستثناءات تُغذي حلقات تعلم مستمرة"]]]},
+ {n:"البُعد 6 — الكوادر والثقافة",c:[
+  ["برنامج محو أمية ذكائية حسب الأدوار مع مستهدفات تغطية","الدليل: سجلات التدريب، نسبة التغطية",
+   ["لا تدريب مقدم","جلسات توعية متفرقة","برنامج حسب الأدوار في إدارة واحدة","مستهدفات تغطية على مستوى الجهة (مثل تدريب 80%)","ثقافة شهادات؛ الموظفون يدربون جهات أخرى"]],
+  ["أدوار جديدة معرّفة: مشرف وكلاء، مدقق ذكاء اصطناعي، مصمم مسارات","الدليل: بطاقات الوصف الوظيفي",
+   ["لا أدوار جديدة مدروسة","مهام مضافة ضمنياً للوظائف القائمة","بطاقة وصف معتمدة لفريق التجربة (مثل مشرف وكلاء)","أدوار جديدة مدمجة في الهيكل عبر الإدارات","مسارات مهنية وأطر جدارات مؤسسة"]],
+  ["خطة إدارة تغيير مع قياس انطباعات الموظفين","الدليل: نتائج الاستبيانات",
+   ["لا إدارة تغيير","إعلانات فقط دون إشراك","خطة تغيير واستبيان انطباعات للتجربة","برنامج تغيير شامل مع قياس التبني","ثقافة تجريب وأفكار ذكاء يقودها الموظفون"]],
+  ["إلمام قيادي: قدرة التنفيذيين على توصيف مخاطر وقيمة الذكاء الوكيلي","الدليل: جلسات إحاطة قيادية منفذة",
+   ["القيادة غير مطلعة على الذكاء الوكيلي","اهتمام عام دون عمق","إحاطات منفذة؛ القادة يزنون المخاطر في قرارات التجربة","القادة يضعون مؤشرات ذكاء في كل إدارة","القادة يشكلون السياسة الوطنية ويتحدثون في المحافل"]]]},
+ {n:"البُعد 7 — تجربة المتعامل والأثر",c:[
+  ["مؤشرات نتائج أساس محددة (زمن الإنجاز، تكلفة المعاملة، الرضا، معدل الأخطاء)","الدليل: لوحة المؤشرات",
+   ["لا قياسات أساس","مؤشرات تُجمع بشكل متقطع","مؤشرات قبل/بعد لخدمة التجربة","لوحات نتائج لجميع الخدمات","تقارير أثر علنية فورية"]],
+  ["الشفافية: إبلاغ المتعاملين عند التفاعل مع وكيل أو صدور قرار عنه","الدليل: ممارسة الإفصاح",
+   ["لا إفصاح للمتعاملين","سياسة داخلية نوقشت دون تطبيق","إشعار إفصاح مفعل في خدمة التجربة","إفصاح موحد عبر جميع القنوات","تقارير قابلية تفسير متاحة عند الطلب"]],
+  ["قناة تظلم/اعتراض على القرارات الصادرة عن الذكاء الاصطناعي","الدليل: إجراء الإنصاف",
+   ["لا قناة اعتراض","قناة شكاوى عامة فقط","مسار اعتراض محدد لقرارات التجربة","إنصاف مخصص لقرارات الذكاء مع مراجعة بشرية ملزمة زمنياً","مراجعة مستقلة تُغذي تحسين النماذج"]],
+  ["تتبع تحقق المنافع مقابل الاستراتيجية","الدليل: مراجعات ما بعد التطبيق",
+   ["المنافع لا تُقاس","قصص نجاح سردية فقط","مراجعة ما بعد التطبيق مكتملة للتجربة","منافع تُتابع لكل إدارة مقابل المستهدفات","المنافع المتحققة تموّل دورة الاستثمار التالية"]]]}]
+
+ }
+};
+
+/* ================= STATE ================= */
+let lang = 'en';
+const answers = {};           // key "d-c" -> 1..5
+let radarChart = null;
+
+/* ================= RENDER ================= */
+function L(){ return T[lang]; }
+
+function renderStatic(){
+  const t = L();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  document.getElementById('h-title').textContent = t.title;
+  document.getElementById('h-sub').textContent = t.sub;
+  document.getElementById('langBtn').textContent = t.langBtn;
+
+  // tabs
+  const nav = document.getElementById('tabs');
+  nav.innerHTML = '';
+  t.tabs.forEach((name,i)=>{
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = ()=>showTab(i);
+    b.id = 'tabbtn-'+i;
+    nav.appendChild(b);
+  });
+
+  // exec summary
+  document.getElementById('es-t1').textContent=t.es.t1;
+  document.getElementById('es-p1').textContent=t.es.p1;
+  document.getElementById('es-t2').textContent=t.es.t2;
+  document.getElementById('es-p2').textContent=t.es.p2;
+  document.getElementById('es-t3').textContent=t.es.t3;
+  document.getElementById('es-l1').innerHTML=t.es.l1.map(x=>`<li>${x}</li>`).join('');
+  document.getElementById('es-t4').textContent=t.es.t4;
+  document.getElementById('es-p3').textContent=t.es.p3;
+
+  // how to use
+  document.getElementById('hw-t').textContent=t.hw.t;
+  document.getElementById('hw-l').innerHTML=t.hw.l.map(x=>`<li>${x}</li>`).join('');
+  document.getElementById('hw-mt').textContent=t.hw.mt;
+  document.getElementById('mt-h1').textContent=t.hw.mh[0];
+  document.getElementById('mt-h2').textContent=t.hw.mh[1];
+  document.getElementById('mt-h3').textContent=t.hw.mh[2];
+  document.getElementById('mt-body').innerHTML=t.hw.rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('');
+
+  // assessment
+  renderDims();
+  updateFinishBtn();
+
+  // results labels
+  document.getElementById('res-empty').textContent=t.resEmpty;
+  document.getElementById('rb-t').textContent=t.rbT;
+  document.getElementById('rc-t').textContent=t.rcT;
+  document.getElementById('rg-t').textContent=t.rgT;
+  document.getElementById('rn-t').textContent=t.rnT;
+  document.getElementById('printBtn').textContent=t.print;
+
+  // re-render results if already calculated
+  if (Object.keys(answers).length === 28) finish(true);
+}
+
+function renderDims(){
+  const t = L();
+  const box = document.getElementById('dims');
+  box.innerHTML = '';
+  t.dims.forEach((d,di)=>{
+    const el = document.createElement('div');
+    el.className = 'dim' + (di===0 ? ' open':'');
+    const answered = d.c.filter((_,ci)=>answers[di+'-'+ci]).length;
+    el.innerHTML = `
+      <div class="dim-head" onclick="this.parentElement.classList.toggle('open')">
+        <span>${d.n}</span><span class="prog" id="prog-${di}">${answered}/${d.c.length}</span>
+      </div>
+      <div class="dim-body">
+        ${d.c.map((c,ci)=>`
+          <div class="crit">
+            <div class="crit-q">${di+1}.${ci+1} — ${c[0]}</div>
+            <div class="crit-e">${c[1]}</div>
+            <div class="scale">
+              ${[1,2,3,4,5].map(v=>`
+                <label class="${answers[di+'-'+ci]===v?'sel':''}" onclick="setScore(${di},${ci},${v},this)">
+                  <b>${v}</b>${t.hw.rows[v-1][1]}
+                </label>`).join('')}
+            </div>
+            <div class="ex-box" id="ex-${di}-${ci}"></div>
+          </div>`).join('')}
+      </div>`;
+    box.appendChild(el);
+    // restore explanation boxes for already-answered criteria
+    d.c.forEach((c,ci)=>{ if(answers[di+'-'+ci]) showEx(di,ci,answers[di+'-'+ci]); });
+  });
+}
+function updateFinishBtn(){
+  const total=28, done=Object.keys(answers).length;
+  const btn=document.getElementById('finishBtn');
+  if(!btn) return;
+  const t=L();
+  if(done<total){
+    btn.disabled=true;
+    btn.textContent = (typeof t.finishLeft==='function')
+      ? t.finishLeft(total-done)
+      : t.finish + ' — ' + (total-done);
+  } else {
+    btn.disabled=false;
+    btn.textContent = t.finish;
+  }
+}
+
+function showEx(di,ci,v){
+  const t=L(), c=t.dims[di].c[ci], row=t.hw.rows[v-1];
+  const box=document.getElementById(`ex-${di}-${ci}`);
+  box.innerHTML=`<b>${row[0]} ${v} — ${row[1]}:</b> ${row[2]}<br><b>${t.exLbl}</b> ${c[2][v-1]}`;
+  box.classList.add('show');
+}
+
+function setScore(di,ci,v,el){
+  answers[di+'-'+ci]=v;
+  el.parentElement.querySelectorAll('label').forEach(l=>l.classList.remove('sel'));
+  el.classList.add('sel');
+  showEx(di,ci,v);
+  const d=L().dims[di];
+  const answered=d.c.filter((_,i)=>answers[di+'-'+i]).length;
+  document.getElementById('prog-'+di).textContent=answered+'/'+d.c.length;
+  updateFinishBtn();
+}
+
+/* ================= RESULTS ================= */
+function dimAvg(di){
+  const d=L().dims[di];
+  let s=0; d.c.forEach((_,ci)=>s+=answers[di+'-'+ci]||0);
+  return s/d.c.length;
+}
+
+function finish(silent){
+  if(Object.keys(answers).length<28) return;
+  const t=L();
+  const avgs=t.dims.map((_,i)=>dimAvg(i));
+  const overall=avgs.reduce((a,b)=>a+b,0)/avgs.length;
+  const band=t.bands.find(b=>overall<=b.max);
+
+  // hero
+  document.getElementById('resHero').innerHTML=
+    `<div>${t.overall}</div><div class="big">${overall.toFixed(2)}<span style="font-size:1.3rem;color:#7b8a99"> / 5</span></div>
+     <div class="lvl" style="color:${band.color}">${band.lbl}</div>`;
+
+  // bars
+  document.getElementById('barsBox').innerHTML=avgs.map((a,i)=>`
+    <div class="bar-row">
+      <span class="lbl">${t.dims[i].n}</span>
+      <div class="bar-wrap"><div class="bar" style="width:${a/5*100}%;background:${a<3?'#e8a13a':'#1479c0'}"></div></div>
+      <span class="val">${a.toFixed(1)}</span>
+    </div>`).join('');
+  document.getElementById('resBars').style.display='block';
+
+  // radar
+  document.getElementById('resChart').style.display='block';
+  const labels=t.dims.map(d=>d.n.split('—')[1].trim());
+  if(radarChart) radarChart.destroy();
+  radarChart=new Chart(document.getElementById('radar'),{
+    type:'radar',
+    data:{labels,datasets:[{label:t.overall,data:avgs,fill:true,
+      backgroundColor:'rgba(20,121,192,.2)',borderColor:'#1479c0',pointBackgroundColor:'#0d2b4e'}]},
+    options:{scales:{r:{min:0,max:5,ticks:{stepSize:1}}},plugins:{legend:{display:false}}}
+  });
+
+  // gates
+  const gates=[];
+  if(avgs[1]<3) gates.push(`<div class="alert red">${t.gate1(avgs[1].toFixed(1))}</div>`);
+  if(avgs[2]<3) gates.push(`<div class="alert amber">${t.gate2(avgs[2].toFixed(1))}</div>`);
+  if(!gates.length) gates.push(`<div class="alert green">${t.gatePass}</div>`);
+  document.getElementById('gatesBox').innerHTML=gates.join('');
+  document.getElementById('resGates').style.display='block';
+
+  // recommendations
+  document.getElementById('nextBox').innerHTML='<ul>'+band.rec.map(r=>`<li>${r}</li>`).join('')+'</ul>';
+  document.getElementById('resNext').style.display='block';
+
+  // AI prompt
+  document.getElementById('rp-t').textContent=t.rpT;
+  document.getElementById('rp-d').textContent=t.rpD;
+  document.getElementById('copyBtn').textContent=t.copy;
+  document.getElementById('promptBox').textContent=buildPrompt(avgs,overall,band);
+  document.getElementById('resPrompt').style.display='block';
+
+  document.getElementById('printBtn').style.display='block';
+
+
+  if(!silent) showTab(3);
+}
+/* ================= AI PROMPT ================= */
+function buildPrompt(avgs, overall, band){
+  const t=L();
+  const dimLines = t.dims.map((d,i)=>{
+    const crits = d.c.map((c,ci)=>`    - ${c[0]}: ${answers[i+'-'+ci]}/5`).join('\n');
+    return `- ${d.n}: ${avgs[i].toFixed(1)}/5\n${crits}`;
+  }).join('\n');
+  const gates=[];
+  if(avgs[1]<3) gates.push('GATE FAILED: Governance & Ethics below Level 3 — no production deployment permitted until resolved.');
+  if(avgs[2]<3) gates.push('GATE FAILED: Data & Knowledge below Level 3 — no scaling beyond one department until resolved.');
+  const gateTxt = gates.length ? gates.join('\n') : 'All governance gates passed.';
+
+  return `You are a senior government digital-transformation strategist specializing in Agentic AI adoption in the UAE public sector.
+
+CONTEXT — We completed a formal Agentic AI readiness self-assessment (7 dimensions, 28 criteria, 5-level maturity scale, aligned with ISO/IEC 42001, NIST AI RMF, OECD AI Principles, EU AI Act, UAE National AI Strategy 2031, UAE AI Charter 2024, and the April 2026 Cabinet directive targeting ~50% of federal services to become agentic within two years).
+
+OUR RESULTS:
+Overall readiness: ${overall.toFixed(2)}/5 — ${band.lbl}
+${gateTxt}
+
+Detailed scores:
+${dimLines}
+
+YOUR TASK — Work in two phases:
+
+PHASE 1 — INTERVIEW ME FIRST. Before writing any plan, ask me (one batch of questions, max 8) about:
+1. Entity type, mandate and sector (federal/local, regulator/service provider, etc.)
+2. Size: headcount, number of departments, annual services volume
+3. Current digital landscape: core systems, cloud posture, existing AI/automation
+4. Top 3 services or processes we most want to transform
+5. Budget range and procurement constraints
+6. Workforce profile and known skill gaps
+7. Any active mandates, deadlines or national programs we must comply with
+8. Risk appetite of leadership
+
+Wait for my answers before proceeding.
+
+PHASE 2 — After my answers, produce a 3-YEAR AGENTIC AI TRANSFORMATION PLAN with:
+- Year-by-year objectives mapped to my weakest dimensions first (respect the failed gates above — governance and data prerequisites before scaling)
+- Quarterly milestones for Year 1;semi-annual for Years 2–3
+- Specific latest-generation technologies and architecture patterns appropriate to government (agent orchestration, human-in-the-loop design, non-human IAM, observability/kill-switch, national platform integration such as UAE PASS)
+- Policy and governance deliverables aligned with ISO/IEC 42001 and NIST AI RMF, and current UAE regulations
+- Workforce plan: new roles, training coverage targets, change management
+- KPIs and reassessment checkpoints every 6 months with target maturity scores per dimension
+- Budget guidance by phase (ranges, not exact figures) and quick wins for the first 90 days
+- Top 5 risks with mitigations
+
+Format the plan with clear headings and tables. Be specific and practical, not generic. If any of my answers conflict with best practice, flag it and explain.`;
+}
+
+function copyPrompt(){
+  const txt=document.getElementById('promptBox').textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=document.getElementById('copyBtn');
+    b.textContent=L().copied; b.classList.add('copied');
+    setTimeout(()=>{ b.textContent=L().copy; b.classList.remove('copied'); },2000);
+  });
+}
+
+/* ================= NAV / LANG ================= */
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((s,j)=>s.classList.toggle('active',i===j));
+  document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j));
+}
+function toggleLang(){ lang = lang==='en' ? 'ar' : 'en'; renderStatic(); showTab(currentTab()); }
+function currentTab(){ let idx=0; document.querySelectorAll('.tab').forEach((s,j)=>{if(s.classList.contains('active'))idx=j;}); return idx; }
+
+function init(){
+  renderStatic();
+  showTab(0);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
